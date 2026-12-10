@@ -1,0 +1,153 @@
+rules_version = '2';
+
+// Khariati Blood Bank — Firestore security rules
+// !!! In isSuper() below, put the main admin's Gmail in place of the placeholder !!!
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    function isSuper() {
+      return signedIn()
+        && request.auth.token.email == 'YOUR_GMAIL@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return signedIn() && (isSuper() || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function validGroup(g) { return g in ['A+','A-','B+','B-','AB+','AB-','O+','O-']; }
+    function validPhone(p) { return p is string && p.matches('^01[3-9][0-9]{8}$'); }
+
+    function validDonor(d) {
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 80
+        && validPhone(d.phone)
+        && validGroup(d.bloodGroup)
+        && d.gender in ['male', 'female']
+        && d.district is int && d.upazila is int
+        && (d.union == null || d.union is int)
+        && d.village is string && d.village.size() <= 120
+        && d.availableFrom is string
+        && d.paused is bool
+        && (!('helps' in d) || (d.helps is list && d.helps.size() <= 2
+              && d.helps.hasOnly(['oxygen', 'grave'])));
+    }
+
+    // ---------- donors: everyone can see, owner/admin can change ----------
+    match /donors/{id} {
+      allow read: if true;
+
+      allow create: if validDonor(request.resource.data) && (
+        isAdmin() ||
+        (signedIn() && id == request.auth.uid
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.addedBy == request.auth.uid)
+      );
+
+      allow update: if validDonor(request.resource.data) && (
+        isAdmin() ||
+        (signedIn() && resource.data.uid == request.auth.uid
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.addedBy == resource.data.addedBy)
+      );
+
+      // A person who registers may remove the entry an admin had made for the same phone number
+      allow delete: if isAdmin()
+        || (signedIn() && resource.data.uid == request.auth.uid)
+        || (signedIn() && resource.data.uid == null
+            && exists(/databases/$(database)/documents/donors/$(request.auth.uid))
+            && get(/databases/$(database)/documents/donors/$(request.auth.uid)).data.phone == resource.data.phone);
+    }
+
+    // ---------- blood requests ----------
+    match /requests/{id} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status == 'open'
+        && validGroup(request.resource.data.bloodGroup)
+        && validPhone(request.resource.data.phone)
+        && request.resource.data.hospital is string
+        && request.resource.data.hospital.size() > 0
+        && request.resource.data.hospital.size() <= 150
+        && request.resource.data.bags is int
+        && request.resource.data.bags > 0 && request.resource.data.bags <= 20
+        && !('notifiedAt' in request.resource.data)
+        && !('notifiedCount' in request.resource.data);
+
+      allow update: if signedIn()
+        && (isAdmin() || resource.data.createdBy == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'bagsFilled', 'needDate'])
+        && request.resource.data.status in ['open', 'done']
+        && request.resource.data.needDate is string
+        && (!('bagsFilled' in request.resource.data)
+            || (request.resource.data.bagsFilled is int
+                && request.resource.data.bagsFilled >= 0
+                && request.resource.data.bagsFilled <= resource.data.bags));
+
+      allow delete: if isAdmin() || (signedIn() && resource.data.createdBy == request.auth.uid);
+    }
+
+    // ---------- oxygen / grave digging requests ----------
+    match /serviceRequests/{id} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.status == 'open'
+        && request.resource.data.type in ['oxygen', 'grave']
+        && validPhone(request.resource.data.phone)
+        && request.resource.data.place is string
+        && request.resource.data.place.size() > 0
+        && request.resource.data.place.size() <= 150
+        && request.resource.data.upazila is int
+        && !('notifiedAt' in request.resource.data)
+        && !('notifiedCount' in request.resource.data);
+
+      allow update: if signedIn()
+        && (isAdmin() || resource.data.createdBy == request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && request.resource.data.status in ['open', 'done'];
+
+      allow delete: if isAdmin() || (signedIn() && resource.data.createdBy == request.auth.uid);
+    }
+
+    // ---------- emergency numbers ----------
+    match /contacts/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- app settings (oxygen villages etc.) ----------
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- admins ----------
+    match /admins/{uid} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // ---------- forgot password (admin approves, server sets the password) ----------
+    match /passwordResets/{id} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && validPhone(request.resource.data.phone)
+        && request.resource.data.keys().hasOnly(['uid', 'phone', 'name', 'status', 'createdAt']);
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- push notification subscriptions (server reads them) ----------
+    match /pushSubs/{id} {
+      allow create, update: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

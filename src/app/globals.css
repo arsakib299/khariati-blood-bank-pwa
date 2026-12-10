@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+@theme {
+  --color-blood: #c1121f;
+  --color-blood-dark: #860a15;
+  --color-blood-soft: #fdecee;
+  --color-paper: #faf6f2;
+  --color-ink: #21171a;
+  --color-muted: #6f6467;
+  --color-line: #ebe1dc;
+  --color-ok: #137a3c;
+  --color-ok-soft: #e5f5ea;
+  --color-wait: #a55207;
+  --color-wait-soft: #fcf1e1;
+  --font-sans: var(--font-hind), "Noto Sans Bengali", system-ui, sans-serif;
+  --radius-card: 1.125rem;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  overscroll-behavior-y: none;
+}
+
+@layer components {
+  .card {
+    @apply rounded-[var(--radius-card)] border border-line bg-white shadow-[0_1px_2px_rgba(60,20,25,0.04)];
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    @apply bg-blood text-white shadow-[0_4px_14px_-4px_rgba(193,18,31,0.55)] hover:bg-blood-dark;
+  }
+  .btn-outline {
+    @apply border border-line bg-white text-ink hover:border-blood/40;
+  }
+  .btn-soft {
+    @apply bg-blood-soft text-blood-dark hover:bg-blood/15;
+  }
+  .btn-ok {
+    @apply bg-ok text-white hover:brightness-110;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-muted;
+  }
+  .input {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] outline-none transition placeholder:text-muted/60 focus:border-blood/60 focus:ring-4 focus:ring-blood/10;
+  }
+  .chip {
+    @apply inline-flex shrink-0 items-center gap-1 rounded-full border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink transition;
+  }
+  .chip-on {
+    @apply border-blood bg-blood text-white;
+  }
+  .section-title {
+    @apply text-[17px] font-bold tracking-tight text-ink;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  80%, 100% { transform: scale(1.6); opacity: 0; }
+}
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+@keyframes nav-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+.nav-progress {
+  animation: nav-progress 1s ease-in-out infinite;
+}
+
+/* Bell on "send alert again": a gentle ring to show it is ready */
+@keyframes ring {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(14deg); }
+  40% { transform: rotate(-12deg); }
+  60% { transform: rotate(8deg); }
+  80% { transform: rotate(-4deg); }
+}

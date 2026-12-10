@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <style>
+      .ring-text { font-family: "Hind Siliguri", "Noto Sans Bengali", sans-serif; font-weight: 700; fill: #ffffff; letter-spacing: 1px; }
+    </style>
+    <radialGradient id="ringGrad" cx="50%" cy="38%" r="65%">
+      <stop offset="0" stop-color="#e3262f"/>
+      <stop offset="0.7" stop-color="#c8161f"/>
+      <stop offset="1" stop-color="#9c0d18"/>
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9c76b"/>
+      <stop offset="0.5" stop-color="#c79a35"/>
+      <stop offset="1" stop-color="#f1d58a"/>
+    </linearGradient>
+    <radialGradient id="dropGrad" cx="38%" cy="58%" r="70%">
+      <stop offset="0" stop-color="#ff4a4a"/>
+      <stop offset="0.55" stop-color="#e01b24"/>
+      <stop offset="1" stop-color="#a80f17"/>
+    </radialGradient>
+    <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f8d9bf"/>
+      <stop offset="1" stop-color="#eab993"/>
+    </linearGradient>
+    <linearGradient id="starGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbe7a6"/>
+      <stop offset="1" stop-color="#c99a3a"/>
+    </linearGradient>
+    <!-- text paths: top arc (left → right, clockwise), bottom arc (left → right, counter-clockwise) -->
+    <path id="topArc" d="M 151.3 680.2 A 398 398 0 1 1 872.7 680.2"/>
+    <path id="bottomArc" d="M 127.9 761.4 A 458 458 0 0 0 896.1 761.4"/>
+    <clipPath id="innerClip"><circle cx="512" cy="512" r="338"/></clipPath>
+  </defs>
+
+  <!-- outer red ring -->
+  <circle cx="512" cy="512" r="506" fill="url(#ringGrad)"/>
+  <circle cx="512" cy="512" r="486" fill="none" stroke="#ffffff" stroke-width="7"/>
+
+  <!-- inner gold + white rings -->
+  <circle cx="512" cy="512" r="356" fill="#ffffff"/>
+  <circle cx="512" cy="512" r="349" fill="none" stroke="url(#goldGrad)" stroke-width="11"/>
+  <circle cx="512" cy="512" r="338" fill="#ffffff"/>
+
+  <!-- ring text -->
+  <text class="ring-text" font-size="60">
+    <textPath href="#topArc" startOffset="24%" text-anchor="middle">রক্ত হলো স্রষ্টার দান</textPath>
+  </text>
+  <text class="ring-text" font-size="60">
+    <textPath href="#topArc" startOffset="76%" text-anchor="middle">বাঁচাতে পারে সৃষ্টির প্রাণ</textPath>
+  </text>
+  <text class="ring-text" font-size="68">
+    <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">খরিয়াটি ব্লাড ব্যাংক</textPath>
+  </text>
+
+  <!-- stars -->
+  <path transform="translate(512 98) scale(1.25)" fill="url(#starGold)" stroke="#a87b22" stroke-width="1.5"
+        d="M0,-30 L8.8,-9.3 L28.5,-9.3 L12.9,4.6 L18.6,25 L0,12.6 L-18.6,25 L-12.9,4.6 L-28.5,-9.3 L-8.8,-9.3 Z"/>
+  <path transform="translate(146 690) scale(1.1)" fill="#ffffff"
+        d="M0,-30 L8.8,-9.3 L28.5,-9.3 L12.9,4.6 L18.6,25 L0,12.6 L-18.6,25 L-12.9,4.6 L-28.5,-9.3 L-8.8,-9.3 Z"/>
+  <path transform="translate(878 690) scale(1.1)" fill="#ffffff"
+        d="M0,-30 L8.8,-9.3 L28.5,-9.3 L12.9,4.6 L18.6,25 L0,12.6 L-18.6,25 L-12.9,4.6 L-28.5,-9.3 L-8.8,-9.3 Z"/>
+
+  <g clip-path="url(#innerClip)">
+    <!-- hands (cupped, palms up) -->
+    <g id="hand" stroke="#c0855c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="url(#skinGrad)">
+      <!-- palm + fingers held together, tips pointing up and out -->
+      <path d="M 508 900 L 452 900
+               C 452 830 440 778 404 742
+               C 366 704 318 680 288 632
+               C 268 600 254 560 252 520
+               C 251 500 268 494 280 506
+               C 282 488 300 482 312 496
+               C 316 480 336 476 346 492
+               C 352 478 372 478 380 494
+               C 392 520 400 560 418 590
+               C 432 612 452 626 470 640
+               C 496 662 508 700 512 750
+               L 514 900 Z"/>
+      <!-- thumb resting on the palm -->
+      <path d="M 418 590 C 436 586 462 592 476 606 C 486 616 480 630 466 628 C 452 626 440 618 430 612 Z"/>
+      <!-- finger separations -->
+      <path fill="none" stroke-width="2.4" d="M 280 506 C 290 540 300 566 314 590 M 312 496 C 322 532 332 560 344 584 M 346 492 C 356 528 364 556 376 580"/>
+      <!-- palm crease -->
+      <path fill="none" stroke="#d29b74" stroke-width="2.2" d="M 330 640 C 370 660 410 672 440 690"/>
+    </g>
+    <use href="#hand" transform="translate(1024 0) scale(-1 1)"/>
+
+    <!-- blood drop -->
+    <path fill="url(#dropGrad)" stroke="#9e0e16" stroke-width="2"
+          d="M512 214 C 512 214 400 372 400 452 C 400 526 450 578 512 578 C 574 578 624 526 624 452 C 624 372 512 214 512 214 Z"/>
+    <path fill="#ffffff" opacity="0.55" d="M 470 410 C 452 440 446 470 452 500 C 456 520 444 526 438 508 C 430 478 440 440 462 404 C 468 396 476 400 470 410 Z"/>
+    <ellipse cx="560" cy="510" rx="18" ry="9" fill="#ffffff" opacity="0.18" transform="rotate(-35 560 510)"/>
+  </g>
+</svg>
