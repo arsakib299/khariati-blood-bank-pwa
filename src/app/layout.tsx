@@ -43,6 +43,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="bn" className={`${hind.variable} h-full antialiased`} style={{ background: "#faf6f2", colorScheme: "light" }}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: RECOVER }} />
+        {/* open the database connection while the app's files are still downloading */}
+        <link rel="preconnect" href="https://firestore.googleapis.com" crossOrigin="anonymous" />
       </head>
       <body className="min-h-full" style={{ background: "#faf6f2", color: "#21171a" }}>
         <Providers>

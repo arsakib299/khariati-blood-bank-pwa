@@ -5,11 +5,10 @@ import {
   collection,
   deleteDoc,
   doc,
-  getCountFromServer,
+  getCount as getCountFromServer,
   getDoc,
   getDocs,
   limit,
-  onSnapshot,
   orderBy,
   query,
   serverTimestamp,
@@ -20,7 +19,7 @@ import {
   type QueryConstraint,
   type QueryDocumentSnapshot,
   type DocumentData,
-} from "firebase/firestore";
+} from "firebase/firestore/lite";
 import { getDb } from "./firebase";
 import { SITE, type BloodGroup } from "@/config/site";
 
@@ -628,13 +627,29 @@ export async function createPasswordReset(uid: string, phone: string, name: stri
   return ref.id;
 }
 
-/** Live updates for one request (the waiting page changes by itself when admin approves) */
+/** Checks one request every few seconds (the waiting page changes by itself when admin approves) */
 export function watchPasswordReset(id: string, cb: (r: PasswordReset | null) => void) {
-  return onSnapshot(
-    doc(getDb(), "passwordResets", id),
-    (s) => cb(s.exists() ? resetFrom(s.id, s.data()) : null),
-    () => cb(null),
-  );
+  let stopped = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let seen = false;
+  const check = async () => {
+    let r: PasswordReset | null | undefined;
+    try {
+      const s = await getDoc(doc(getDb(), "passwordResets", id));
+      r = s.exists() ? resetFrom(s.id, s.data()) : null;
+      seen = true;
+    } catch {
+      if (!seen) r = null; // could not read it at all; a later network hiccup just retries
+    }
+    if (stopped) return;
+    if (r !== undefined) cb(r);
+    if (r?.status === "pending" || r === undefined) timer = setTimeout(check, document.hidden ? 15000 : 4000);
+  };
+  check();
+  return () => {
+    stopped = true;
+    clearTimeout(timer);
+  };
 }
 
 export async function listPendingResets(): Promise<PasswordReset[]> {

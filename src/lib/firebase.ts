@@ -8,7 +8,7 @@ import {
   initializeAuth,
   type Auth,
 } from "firebase/auth";
-import { connectFirestoreEmulator, getFirestore, type Firestore } from "firebase/firestore";
+import { connectFirestoreEmulator, getFirestore, type Firestore } from "firebase/firestore/lite";
 
 /**
  * Google login runs through our own site (/__/auth/* is forwarded to Firebase in next.config.ts).
